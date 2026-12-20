@@ -24,16 +24,6 @@ if TYPE_CHECKING:
         capture_output: bool
 
 
-def pipe_output_and_capture(
-    commands: Iterable[Iterable[Any]],
-    **kwargs: Unpack[RunOptions],
-) -> str | None:
-    output = None
-    for args in commands:
-        output = capture_output(*args, **(kwargs | {"input": output}))
-    return output
-
-
 def capture_output_lines(*args: object, **kwargs: Unpack[RunOptions]) -> list[str]:
     return [line for line in capture_output(*args, **kwargs).splitlines() if line]
 
@@ -67,11 +57,6 @@ def run(
 
     options = {"text": True, "check": True, **extract_subprocess_options(kwargs)}
     return subprocess.run(create_arguments(args, kwargs), **options)  # noqa: PLW1510, S603
-
-
-def launch_commands(*commands: str, **kwargs: Unpack[LaunchOptions]) -> None:
-    for command in commands:
-        launch(command, **kwargs)
 
 
 def open_urls(*urls: object) -> None:
